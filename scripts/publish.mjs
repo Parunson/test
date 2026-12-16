@@ -14,6 +14,9 @@ try{
  const found=git(['ls-remote','--heads','origin','refs/heads/gh-pages']).trim();
  let parent;
  if(found){git(['fetch','origin','gh-pages']);parent=git(['rev-parse','FETCH_HEAD']).trim()}
+ if(parent && git(['diff','--no-renames','--diff-filter=a','--name-only',parent,tree,'--','r/']).trim()){
+  throw new Error('Existing review files must remain unchanged');
+ }
  const body=join(temp,'message.txt');await writeFile(body,'Publish individual encrypted resume reviews\n');
  const commit=git(['-c','user.name=Codex','-c','user.email=codex@users.noreply.github.com','commit-tree',tree,...(parent?['-p',parent]:[]),'-F',body]).trim();
  // No force push. A concurrent update must be resolved explicitly.
